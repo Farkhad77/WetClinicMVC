@@ -1,20 +1,21 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using WetClinicMVC.Models;
+using WetClinicMVC.Services;
 using WetClinicMVC.ViewModels;
 
 namespace WetClinicMVC.Controllers;
 
+/// <summary>
+/// Thin controller: validates input, calls <see cref="IAccountService"/>, and chooses the view/redirect.
+/// All account logic lives in the service.
+/// </summary>
 public class AccountController : Controller
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IAccountService _accountService;
 
-    public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+    public AccountController(IAccountService accountService)
     {
-        _userManager = userManager;
-        _signInManager = signInManager;
+        _accountService = accountService;
     }
 
     [HttpGet, AllowAnonymous]
@@ -26,24 +27,12 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var user = new ApplicationUser
-        {
-            UserName = model.Email,
-            Email = model.Email,
-            FullName = model.FullName
-        };
-
-        var result = await _userManager.CreateAsync(user, model.Password);
+        var result = await _accountService.RegisterAsync(model.FullName, model.Email, model.Password);
         if (!result.Succeeded)
         {
-            foreach (var error in result.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
+            AddErrors(result);
             return View(model);
         }
-
-        // Self-registered users are always plain members (pet owners).
-        await _userManager.AddToRoleAsync(user, Roles.Member);
-        await _signInManager.SignInAsync(user, isPersistent: false);
 
         return RedirectToAction("Index", "Home");
     }
@@ -63,12 +52,10 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var result = await _signInManager.PasswordSignInAsync(
-            model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
-
+        var result = await _accountService.LoginAsync(model.Email, model.Password, model.RememberMe);
         if (!result.Succeeded)
         {
-            ModelState.AddModelError(string.Empty, "Invalid email or password.");
+            AddErrors(result);
             return View(model);
         }
 
@@ -82,10 +69,16 @@ public class AccountController : Controller
     [HttpPost, Authorize, ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await _signInManager.SignOutAsync();
+        await _accountService.LogoutAsync();
         return RedirectToAction("Index", "Home");
     }
 
     [HttpGet, AllowAnonymous]
     public IActionResult AccessDenied() => View();
+
+    private void AddErrors(ServiceResult result)
+    {
+        foreach (var error in result.Errors)
+            ModelState.AddModelError(string.Empty, error);
+    }
 }

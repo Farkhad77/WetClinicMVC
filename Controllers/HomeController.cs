@@ -1,16 +1,21 @@
-using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 
-namespace WetClinicMVC.Controllers;
-
-public class HomeController : Controller
+namespace WetClinicMVC.Controllers
 {
-    public IActionResult Index() => View();
+    using System.Diagnostics;
+    using Microsoft.AspNetCore.Mvc;
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
+    
+
+    public class HomeController : Controller
     {
-        ViewData["RequestId"] = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
-        return View();
+        public IActionResult Index() => View();
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            ViewData["RequestId"] = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+            return View();
+        }
     }
 }

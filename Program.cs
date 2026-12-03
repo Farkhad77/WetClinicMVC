@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WetClinicMVC.Data;
 using WetClinicMVC.Models;
+using WetClinicMVC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+// All business services (AccountService, AppointmentService, ...) are registered in one place.
+builder.Services.AddApplicationServices(builder.Configuration);
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -55,6 +59,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Account}/{action=Register}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

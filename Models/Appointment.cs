@@ -37,7 +37,8 @@ public class Appointment
     [StringLength(500)]
     public string? Notes { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    /// <summary>Clinic local time. Always set by the service (Npgsql refuses UTC values for "timestamp without time zone").</summary>
+    public DateTime CreatedAt { get; set; }
 
     public ExaminationNote? ExaminationNote { get; set; }
 }

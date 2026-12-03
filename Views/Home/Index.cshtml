@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Home";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+}
+
+<div class="p-5 mb-4 bg-success-subtle rounded-3 text-center">
+    @if (isAuthenticated)
+    {
+        <h1 class="display-6">Welcome back, @User.Identity!.Name</h1>
+        <p class="lead mb-0">
+            You are signed in as
+            @if (User.IsInRole("Admin")) { <strong>Admin</strong> }
+            else if (User.IsInRole("Veterinarian")) { <strong>Veterinarian</strong> }
+            else { <strong>Member</strong> }.
+        </p>
+    }
+    else
+    {
+        <h1 class="display-6">Veterinary Clinic Appointment &amp; Patient Tracking</h1>
+        <p class="lead">Book appointments, keep your pets' vaccination history and examination notes in one place.</p>
+        <a class="btn btn-success btn-lg me-2" asp-controller="Account" asp-action="Register">Create an account</a>
+        <a class="btn btn-outline-success btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
+    }
+</div>
+
+<div class="row g-3 text-center">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Book appointments</h5>
+                <p class="card-text">Choose your pet, the service and an available veterinarian.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Vaccination tracking</h5>
+                <p class="card-text">See past vaccines and the next dose dates for every pet.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Examination history</h5>
+                <p class="card-text">Veterinarians record notes for each completed visit.</p>
+            </div>
+        </div>
+    </div>
+</div>

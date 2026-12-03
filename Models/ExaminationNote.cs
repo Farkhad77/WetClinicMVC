@@ -12,5 +12,6 @@ public class ExaminationNote
     [Required, StringLength(2000)]
     public string Note { get; set; } = string.Empty;
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    /// <summary>Clinic local time. Always set by the service (Npgsql refuses UTC values for "timestamp without time zone").</summary>
+    public DateTime CreatedAt { get; set; }
 }
