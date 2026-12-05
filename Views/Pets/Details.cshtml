@@ -1,0 +1,128 @@
+@model PetDetailsViewModel
+@{
+    var pet = Model.Pet;
+    var canBook = User.IsInRole(Roles.Member) || User.IsInRole(Roles.Admin);
+    var showOwner = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Veterinarian);
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    ViewData["Title"] = pet.Name;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Pets</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@pet.Name</li>
+    </ol>
+</nav>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card card-soft">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="icon-tile" style="width:3.5rem;height:3.5rem;font-size:1.6rem;"><i class="bi bi-heart"></i></span>
+                    <div>
+                        <h1 class="h4 mb-0">@pet.Name</h1>
+                        <div class="text-muted">@pet.Species@(string.IsNullOrWhiteSpace(pet.Breed) ? "" : $" - {pet.Breed}")</div>
+                    </div>
+                </div>
+
+                <dl class="detail-list mb-0">
+                    <dt>Age</dt>
+                    <dd>@Formatters.Age(pet.BirthDate, today) <span class="text-muted">(born @pet.BirthDate.ToString("d MMM yyyy"))</span></dd>
+                    <dt>Weight</dt>
+                    <dd>@pet.WeightKg.ToString("0.##") kg</dd>
+                    @if (showOwner)
+                    {
+                        <dt>Owner</dt>
+                        <dd>@pet.OwnerName</dd>
+                    }
+                </dl>
+
+                @if (canBook)
+                {
+                    <a class="btn btn-primary w-100 mt-2" asp-controller="Appointments" asp-action="Create" asp-route-petId="@pet.Id">
+                        <i class="bi bi-calendar-plus me-1"></i>Book an appointment
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card card-soft mb-3">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3"><i class="bi bi-shield-plus me-2 text-primary"></i>Upcoming vaccinations</h2>
+
+                @if (Model.Schedule.Upcoming.Count == 0)
+                {
+                    <p class="text-muted mb-0">No upcoming doses are recorded.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var item in Model.Schedule.Upcoming)
+                        {
+                            <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold">@item.VaccineName</div>
+                                    <div class="text-muted small">Due @item.DueDate.ToString("d MMM yyyy")</div>
+                                </div>
+                                @if (item.IsOverdue)
+                                {
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis border border-danger-subtle">
+                                        Overdue by @(-item.DaysUntilDue) days
+                                    </span>
+                                }
+                                else if (item.DaysUntilDue == 0)
+                                {
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">Due today</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle">
+                                        In @item.DaysUntilDue days
+                                    </span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card card-soft">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>Vaccination history</h2>
+
+                @if (Model.Schedule.History.Count == 0)
+                {
+                    <p class="text-muted mb-0">No vaccinations recorded yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-clean">
+                            <thead>
+                                <tr>
+                                    <th>Vaccine</th>
+                                    <th>Given</th>
+                                    <th>Next dose</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in Model.Schedule.History)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@v.VaccineName</td>
+                                        <td>@v.DateAdministered.ToString("d MMM yyyy")</td>
+                                        <td>@(v.NextDoseDate?.ToString("d MMM yyyy") ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

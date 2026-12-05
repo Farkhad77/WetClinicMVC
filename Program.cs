@@ -53,6 +53,15 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// The site is in English: fixing the culture makes "4.2" (weight) and dates parse the same on every PC,
+// regardless of the Windows regional settings.
+var supportedCultures = new[] { "en-US" };
+app.UseRequestLocalization(new RequestLocalizationOptions()
+    .SetDefaultCulture("en-US")
+    .AddSupportedCultures(supportedCultures)
+    .AddSupportedUICultures(supportedCultures));
+
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

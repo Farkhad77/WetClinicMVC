@@ -1,0 +1,144 @@
+@model AppointmentDto
+@{
+    ViewData["Title"] = $"Appointment #{Model.Id}";
+
+    var isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Veterinarian);
+    var canCancel = User.IsInRole(Roles.Member) || User.IsInRole(Roles.Admin);
+    var isOpen = Model.Status is AppointmentStatus.Pending or AppointmentStatus.Approved;
+    var started = Model.StartTime <= DateTime.Now;
+
+    var showCancel = canCancel && isOpen && !started;
+    var showDecision = isStaff && Model.Status == AppointmentStatus.Pending && !started;
+    var showComplete = isStaff && Model.Status == AppointmentStatus.Approved && started;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Appointments</a></li>
+        <li class="breadcrumb-item active" aria-current="page">#@Model.Id</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <h1 class="h3 mb-0">@Model.ServiceName for @Model.PetName</h1>
+    <partial name="_StatusBadge" model="Model.Status" />
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card card-soft">
+            <div class="card-body p-4">
+                <dl class="row detail-list mb-0">
+                    <div class="col-sm-6">
+                        <dt>Date</dt>
+                        <dd>@Model.StartTime.ToString("dddd, d MMMM yyyy")</dd>
+                    </div>
+                    <div class="col-sm-6">
+                        <dt>Time</dt>
+                        <dd>@Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes min)</dd>
+                    </div>
+                    <div class="col-sm-6">
+                        <dt>Veterinarian</dt>
+                        <dd>@Model.VeterinarianName</dd>
+                    </div>
+                    <div class="col-sm-6">
+                        <dt>Clinic</dt>
+                        <dd>@Model.ClinicName</dd>
+                    </div>
+                    <div class="col-sm-6">
+                        <dt>Pet</dt>
+                        <dd>
+                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId">@Model.PetName</a>
+                            @if (isStaff)
+                            {
+                                <span class="text-muted">(owner: @Model.OwnerName)</span>
+                            }
+                        </dd>
+                    </div>
+                    <div class="col-sm-6">
+                        <dt>Price</dt>
+                        <dd>@Formatters.Money(Model.Price)</dd>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                    {
+                        <div class="col-12">
+                            <dt>Notes from the owner</dt>
+                            <dd>@Model.Notes</dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+                    {
+                        <div class="col-12">
+                            <dt>Rejection reason</dt>
+                            <dd class="text-danger">@Model.RejectionReason</dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.ExaminationNote))
+                    {
+                        <div class="col-12">
+                            <dt>Examination note</dt>
+                            <dd class="mb-0" style="white-space: pre-line;">@Model.ExaminationNote</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+            <div class="card-footer bg-transparent text-muted small">
+                Requested on @Model.CreatedAt.ToString("d MMM yyyy, HH:mm")
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-soft">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted mb-3">Actions</h2>
+
+                @if (showDecision)
+                {
+                    <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="mb-3">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check-lg me-1"></i>Approve
+                        </button>
+                    </form>
+
+                    <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="mb-3">
+                        <label class="form-label small" for="reason">Reject with a reason</label>
+                        <input id="reason" name="reason" class="form-control mb-2" maxlength="300" required
+                               placeholder="e.g. The doctor is on leave" />
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-x-lg me-1"></i>Reject
+                        </button>
+                    </form>
+                }
+
+                @if (showComplete)
+                {
+                    <form asp-action="Complete" asp-route-id="@Model.Id" method="post" class="mb-3">
+                        <label class="form-label small" for="note">Examination note</label>
+                        <textarea id="note" name="note" class="form-control mb-2" rows="4" maxlength="2000" required
+                                  placeholder="Findings, treatment, advice..."></textarea>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-clipboard2-check me-1"></i>Complete and save note
+                        </button>
+                    </form>
+                }
+
+                @if (showCancel)
+                {
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+                          onsubmit="return confirm('Cancel this appointment?');">
+                        <button type="submit" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-slash-circle me-1"></i>Cancel appointment
+                        </button>
+                    </form>
+                }
+
+                @if (!showDecision && !showComplete && !showCancel)
+                {
+                    <p class="text-muted small mb-0">There are no actions available for this appointment right now.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

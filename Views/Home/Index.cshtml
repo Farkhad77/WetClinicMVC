@@ -1,51 +1,88 @@
 @{
     ViewData["Title"] = "Home";
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var isVet = User.IsInRole(Roles.Veterinarian);
+    var canBook = User.IsInRole(Roles.Member) || isAdmin;
+    var roleName = isAdmin ? "Admin" : isVet ? "Veterinarian" : "Member";
 }
 
-<div class="p-5 mb-4 bg-success-subtle rounded-3 text-center">
-    @if (isAuthenticated)
-    {
-        <h1 class="display-6">Welcome back, @User.Identity!.Name</h1>
-        <p class="lead mb-0">
-            You are signed in as
-            @if (User.IsInRole("Admin")) { <strong>Admin</strong> }
-            else if (User.IsInRole("Veterinarian")) { <strong>Veterinarian</strong> }
-            else { <strong>Member</strong> }.
+@if (!isAuthenticated)
+{
+    <section class="hero text-center mb-4">
+        <h1 class="display-5 fw-bold mb-3">Care for your pets, without the phone calls</h1>
+        <p class="lead mb-4 mx-auto" style="max-width: 40rem;">
+            Book a veterinarian, keep every vaccination date in one place and read the notes from each visit.
         </p>
-    }
-    else
-    {
-        <h1 class="display-6">Veterinary Clinic Appointment &amp; Patient Tracking</h1>
-        <p class="lead">Book appointments, keep your pets' vaccination history and examination notes in one place.</p>
-        <a class="btn btn-success btn-lg me-2" asp-controller="Account" asp-action="Register">Create an account</a>
-        <a class="btn btn-outline-success btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
-    }
-</div>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-light btn-lg px-4" asp-controller="Account" asp-action="Register">Create an account</a>
+            <a class="btn btn-outline-light btn-lg px-4" asp-controller="Account" asp-action="Login">Log in</a>
+        </div>
+    </section>
 
-<div class="row g-3 text-center">
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Book appointments</h5>
-                <p class="card-text">Choose your pet, the service and an available veterinarian.</p>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card card-soft h-100">
+                <div class="card-body">
+                    <span class="icon-tile mb-3"><i class="bi bi-calendar-plus"></i></span>
+                    <h2 class="h5">Book in a minute</h2>
+                    <p class="text-muted mb-0">Pick your pet, the service and a free time. Slots already take the service length and the vet's schedule into account.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-soft h-100">
+                <div class="card-body">
+                    <span class="icon-tile mb-3"><i class="bi bi-shield-plus"></i></span>
+                    <h2 class="h5">Never miss a vaccine</h2>
+                    <p class="text-muted mb-0">See past vaccinations and which doses are coming up or overdue for each pet.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-soft h-100">
+                <div class="card-body">
+                    <span class="icon-tile mb-3"><i class="bi bi-clipboard2-pulse"></i></span>
+                    <h2 class="h5">Visit history</h2>
+                    <p class="text-muted mb-0">Veterinarians record an examination note for every completed visit.</p>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Vaccination tracking</h5>
-                <p class="card-text">See past vaccines and the next dose dates for every pet.</p>
+}
+else
+{
+    <div class="mb-4">
+        <h1 class="h3 mb-1">Welcome back</h1>
+        <p class="text-muted mb-0">Signed in as <strong>@User.Identity!.Name</strong> <span class="badge rounded-pill text-bg-light border ms-1">@roleName</span></p>
+    </div>
+
+    <div class="row g-3">
+        @if (canBook)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a class="card card-soft card-link h-100 p-3" asp-controller="Appointments" asp-action="Create">
+                    <span class="icon-tile mb-3"><i class="bi bi-calendar-plus"></i></span>
+                    <h2 class="h5">Book an appointment</h2>
+                    <p class="text-muted mb-0">Find a free time with a veterinarian.</p>
+                </a>
             </div>
+        }
+        <div class="col-md-6 col-lg-4">
+            <a class="card card-soft card-link h-100 p-3" asp-controller="Appointments" asp-action="Index">
+                <span class="icon-tile mb-3"><i class="bi bi-calendar-check"></i></span>
+                <h2 class="h5">@(isVet || isAdmin ? "Appointments" : "My appointments")</h2>
+                <p class="text-muted mb-0">
+                    @(isVet || isAdmin ? "Review, approve, reject and complete appointments." : "See the status of your requests.")
+                </p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <a class="card card-soft card-link h-100 p-3" asp-controller="Pets" asp-action="Index">
+                <span class="icon-tile mb-3"><i class="bi bi-balloon-heart"></i></span>
+                <h2 class="h5">@(canBook && !isAdmin ? "My pets" : "Pets")</h2>
+                <p class="text-muted mb-0">Profiles and vaccination schedules.</p>
+            </a>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Examination history</h5>
-                <p class="card-text">Veterinarians record notes for each completed visit.</p>
-            </div>
-        </div>
-    </div>
-</div>
+}

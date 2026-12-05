@@ -1,0 +1,89 @@
+@model AppointmentListViewModel
+@{
+    var isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Veterinarian);
+    var canBook = User.IsInRole(Roles.Member) || User.IsInRole(Roles.Admin);
+    ViewData["Title"] = isStaff ? "Appointments" : "My appointments";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (canBook)
+    {
+        <a class="btn btn-primary" asp-action="Create"><i class="bi bi-calendar-plus me-1"></i>Book appointment</a>
+    }
+</div>
+
+<ul class="nav nav-pills gap-1 mb-3 flex-nowrap overflow-auto pb-1">
+    <li class="nav-item">
+        <a class="nav-link @(Model.Status is null ? "active" : "")" asp-action="Index">All</a>
+    </li>
+    @foreach (var status in Enum.GetValues<AppointmentStatus>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.Status == status ? "active" : "")" asp-action="Index" asp-route-status="@status">@status</a>
+        </li>
+    }
+</ul>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card card-soft">
+        <div class="card-body text-center py-5">
+            <span class="icon-tile mb-3"><i class="bi bi-calendar-x"></i></span>
+            <h2 class="h5">No appointments here</h2>
+            <p class="text-muted mb-3">@(Model.Status is null ? "There is nothing to show yet." : $"There are no {Model.Status} appointments.")</p>
+            @if (canBook)
+            {
+                <a class="btn btn-primary" asp-action="Create">Book an appointment</a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="card card-soft">
+        <div class="table-responsive">
+            <table class="table table-clean table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-3">When</th>
+                        <th>Pet</th>
+                        <th>Service</th>
+                        <th>Veterinarian</th>
+                        <th class="text-end">Price</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Items)
+                    {
+                        <tr>
+                            <td class="ps-3 text-nowrap">
+                                <div class="fw-semibold">@a.StartTime.ToString("ddd, d MMM yyyy")</div>
+                                <div class="text-muted small">@a.StartTime.ToString("HH:mm") - @a.EndTime.ToString("HH:mm")</div>
+                            </td>
+                            <td>
+                                <div>@a.PetName</div>
+                                @if (isStaff)
+                                {
+                                    <div class="text-muted small">@a.OwnerName</div>
+                                }
+                            </td>
+                            <td>
+                                <div>@a.ServiceName</div>
+                                <div class="text-muted small">@a.ClinicName</div>
+                            </td>
+                            <td>@a.VeterinarianName</td>
+                            <td class="text-end text-nowrap">@Formatters.Money(a.Price)</td>
+                            <td><partial name="_StatusBadge" model="a.Status" /></td>
+                            <td class="text-end pe-3">
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@a.Id">Details</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,165 @@
+@model BookingViewModel
+@{
+    ViewData["Title"] = "Book an appointment";
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var minDate = today.ToString("yyyy-MM-dd");
+    var maxDate = today.AddDays(60).ToString("yyyy-MM-dd");
+    var selected = Model.SelectedService;
+    var dateValue = Model.Date?.ToString("yyyy-MM-dd");
+}
+
+<div class="mb-3">
+    <h1 class="h3 mb-1">Book an appointment</h1>
+    <p class="text-muted mb-0">Choose your pet, the service and a day, then pick one of the free times.</p>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+@if (Model.Pets.Count == 0)
+{
+    <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span><i class="bi bi-info-circle me-1"></i>You need to add a pet before booking.</span>
+        <a class="btn btn-primary btn-sm" asp-controller="Pets" asp-action="Create">Add a pet</a>
+    </div>
+}
+else
+{
+    <div class="card card-soft mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="step-badge">1</span>
+                <h2 class="h6 mb-0">Pet, service and day</h2>
+            </div>
+
+            <form asp-action="Create" method="get" class="row g-3">
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label" for="petId">Pet</label>
+                    <select id="petId" name="petId" class="form-select" required>
+                        <option value="">Select a pet...</option>
+                        @foreach (var pet in Model.Pets)
+                        {
+                            <option value="@pet.Id" selected="@(pet.Id == Model.PetId)">@pet.Name (@pet.Species)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <label class="form-label" for="serviceId">Service</label>
+                    <select id="serviceId" name="serviceId" class="form-select" required>
+                        <option value="">Select a service...</option>
+                        @foreach (var group in Model.Services.GroupBy(s => s.ClinicName))
+                        {
+                            <optgroup label="@group.Key">
+                                @foreach (var s in group)
+                                {
+                                    <option value="@s.Id" selected="@(s.Id == Model.ServiceId)">
+                                        @s.Name - @s.DurationMinutes min - @Formatters.Money(s.Price)
+                                    </option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-6 col-lg-2">
+                    <label class="form-label" for="date">Day</label>
+                    <input id="date" name="date" type="date" class="form-control" required
+                           min="@minDate" max="@maxDate" value="@dateValue" />
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <label class="form-label" for="notes">Notes <span class="text-muted">(optional)</span></label>
+                    <input id="notes" name="notes" class="form-control" maxlength="500"
+                           placeholder="Symptoms, questions..." value="@Model.Notes" />
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Find available times
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Slots is not null)
+    {
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="step-badge">2</span>
+            <h2 class="h6 mb-0">
+                Free times on @Model.Date!.Value.ToString("dddd, d MMMM yyyy")
+                @if (selected is not null)
+                {
+                    <span class="text-muted fw-normal">- @selected.Name, @selected.DurationMinutes min, @Formatters.Money(selected.Price), @selected.ClinicName</span>
+                }
+            </h2>
+        </div>
+
+        @if (!Model.PetId.HasValue)
+        {
+            <div class="alert alert-warning">Select a pet above first, then search again.</div>
+        }
+        else if (Model.Slots.Count == 0)
+        {
+            <div class="card card-soft">
+                <div class="card-body text-center py-5">
+                    <span class="icon-tile mb-3"><i class="bi bi-calendar-x"></i></span>
+                    <h3 class="h5">No free times on this day</h3>
+                    <p class="text-muted mb-0">Try another day. Veterinarians work on the schedule set by the clinic.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var vet in Model.Slots)
+                {
+                    <div class="col-12">
+                        <div class="card card-soft">
+                            <div class="card-body">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                                    <div>
+                                        <h3 class="h6 mb-1"><i class="bi bi-person-badge me-1 text-primary"></i>@vet.VeterinarianName</h3>
+                                        @foreach (var specialty in vet.Specialties)
+                                        {
+                                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1">@specialty</span>
+                                        }
+                                    </div>
+                                    <span class="text-muted small">@vet.Slots.Count free times</span>
+                                </div>
+
+                                <form asp-action="Book" method="post">
+                                    <input type="hidden" name="petId" value="@Model.PetId" />
+                                    <input type="hidden" name="serviceId" value="@Model.ServiceId" />
+                                    <input type="hidden" name="veterinarianId" value="@vet.VeterinarianId" />
+                                    <input type="hidden" name="notes" value="@Model.Notes" />
+
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var slot in vet.Slots)
+                                        {
+                                            var startValue = slot.Start.ToString("s");
+                                            <button type="submit" name="start" value="@startValue"
+                                                    class="btn btn-outline-primary btn-sm slot-btn">@slot.Start.ToString("HH:mm")</button>
+                                        }
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <p class="text-muted small mt-3 mb-0">
+                <i class="bi bi-info-circle me-1"></i>Clicking a time sends a request. The veterinarian or an admin will approve it.
+            </p>
+        }
+    }
+}

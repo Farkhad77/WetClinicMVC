@@ -1,0 +1,219 @@
+/* WetClinic theme - sits on top of Bootstrap 5.3 */
+
+:root {
+    --wc-teal: #0d9488;
+    --wc-teal-dark: #0f766e;
+    --wc-teal-soft: #ccfbf1;
+    --wc-ink: #0f2a2e;
+    --wc-bg: #f4f7f6;
+
+    --bs-primary: var(--wc-teal);
+    --bs-primary-rgb: 13, 148, 136;
+    --bs-primary-text-emphasis: #115e59;
+    --bs-primary-bg-subtle: #ccfbf1;
+    --bs-primary-border-subtle: #99f6e4;
+    --bs-link-color: var(--wc-teal-dark);
+    --bs-link-hover-color: #134e4a;
+    --bs-link-color-rgb: 15, 118, 110;
+    --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-body-color: #1f2f33;
+    --bs-border-radius: 0.6rem;
+    --bs-border-radius-lg: 0.9rem;
+}
+
+body {
+    background: var(--wc-bg);
+    font-feature-settings: "cv11", "ss01";
+}
+
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
+    color: var(--wc-ink);
+    letter-spacing: -0.01em;
+}
+
+/* ---- Buttons ---- */
+.btn-primary {
+    --bs-btn-bg: var(--wc-teal);
+    --bs-btn-border-color: var(--wc-teal);
+    --bs-btn-hover-bg: var(--wc-teal-dark);
+    --bs-btn-hover-border-color: var(--wc-teal-dark);
+    --bs-btn-active-bg: #115e59;
+    --bs-btn-active-border-color: #115e59;
+    --bs-btn-disabled-bg: var(--wc-teal);
+    --bs-btn-disabled-border-color: var(--wc-teal);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--wc-teal-dark);
+    --bs-btn-border-color: var(--wc-teal);
+    --bs-btn-hover-bg: var(--wc-teal);
+    --bs-btn-hover-border-color: var(--wc-teal);
+    --bs-btn-active-bg: var(--wc-teal-dark);
+    --bs-btn-active-border-color: var(--wc-teal-dark);
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--wc-teal);
+}
+
+.form-control:focus,
+.form-select:focus,
+.btn:focus-visible {
+    border-color: var(--wc-teal);
+    box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.2);
+}
+
+/* ---- Navbar ---- */
+.app-nav {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8e6;
+}
+
+.app-nav .navbar-brand {
+    font-weight: 700;
+    color: var(--wc-ink);
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--wc-teal), #14b8a6);
+}
+
+.app-nav .nav-link {
+    color: #35494d;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.8rem;
+}
+
+.app-nav .nav-link:hover {
+    background: #eef5f3;
+}
+
+.app-nav .nav-link.active {
+    color: var(--wc-teal-dark);
+    background: var(--wc-teal-soft);
+}
+
+/* ---- Cards ---- */
+.card {
+    border: 1px solid #e3ebe9;
+    border-radius: var(--bs-border-radius-lg);
+}
+
+.card-soft {
+    box-shadow: 0 1px 2px rgba(15, 42, 46, 0.04), 0 4px 14px rgba(15, 42, 46, 0.05);
+}
+
+.card-link {
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.card-link:hover {
+    color: inherit;
+    transform: translateY(-2px);
+    border-color: #99f6e4;
+    box-shadow: 0 8px 24px rgba(13, 148, 136, 0.12);
+}
+
+.icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 0.8rem;
+    font-size: 1.3rem;
+    color: var(--wc-teal-dark);
+    background: var(--wc-teal-soft);
+}
+
+/* ---- Hero ---- */
+.hero {
+    border-radius: 1.2rem;
+    padding: 3.5rem 1.5rem;
+    color: #fff;
+    background:
+        radial-gradient(1200px 400px at 85% -10%, rgba(255, 255, 255, 0.18), transparent 60%),
+        linear-gradient(135deg, #0f766e, #14b8a6);
+}
+
+.hero h1,
+.hero .lead {
+    color: #fff;
+}
+
+.hero .btn-light {
+    color: var(--wc-teal-dark);
+    font-weight: 600;
+}
+
+/* ---- Tables ---- */
+.table-clean {
+    --bs-table-bg: transparent;
+    margin-bottom: 0;
+}
+
+.table-clean thead th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7f83;
+    border-bottom-width: 1px;
+    white-space: nowrap;
+}
+
+.table-clean td {
+    vertical-align: middle;
+}
+
+/* ---- Booking slots ---- */
+.slot-btn {
+    min-width: 4.2rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--wc-teal);
+}
+
+/* ---- Details ---- */
+.detail-list dt {
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7f83;
+}
+
+.detail-list dd {
+    margin-bottom: 1rem;
+}
+
+.auth-card {
+    max-width: 28rem;
+}
+
+footer.app-footer {
+    border-top: 1px solid #e2e8e6;
+    color: #6b7f83;
+    font-size: 0.875rem;
+}

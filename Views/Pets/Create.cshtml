@@ -1,0 +1,67 @@
+@model PetCreateViewModel
+@{
+    ViewData["Title"] = "Add a pet";
+    var maxBirth = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Pets</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add</li>
+    </ol>
+</nav>
+
+<div class="auth-card mx-auto" style="max-width: 36rem;">
+    <div class="card card-soft">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3">Add a pet</h1>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Species" class="form-label"></label>
+                        <select asp-for="Species" asp-items="@(new SelectList(PetCreateViewModel.SpeciesOptions))" class="form-select">
+                            <option value="">Select...</option>
+                        </select>
+                        <span asp-validation-for="Species" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Breed" class="form-label"></label>
+                        <input asp-for="Breed" class="form-control" />
+                        <span asp-validation-for="Breed" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label asp-for="BirthDate" class="form-label"></label>
+                        <input asp-for="BirthDate" type="date" max="@maxBirth" class="form-control" />
+                        <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="WeightKg" class="form-label"></label>
+                        <input asp-for="WeightKg" type="number" step="0.01" min="0.01" max="500" class="form-control" />
+                        <span asp-validation-for="WeightKg" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save pet</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

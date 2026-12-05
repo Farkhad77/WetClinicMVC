@@ -12,6 +12,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(TimeProvider.System);
 
         services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<ICatalogService, CatalogService>();
+        services.AddScoped<IPetService, PetService>();
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IVaccinationService, VaccinationService>();
