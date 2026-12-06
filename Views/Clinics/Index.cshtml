@@ -1,0 +1,70 @@
+@model IReadOnlyList<ClinicDto>
+@{
+    ViewData["Title"] = "Clinics";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Clinics</h1>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add clinic</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card card-soft">
+        <div class="card-body text-center py-5">
+            <span class="icon-tile mb-3"><i class="bi bi-hospital"></i></span>
+            <h2 class="h5">No clinics yet</h2>
+            <a class="btn btn-primary mt-2" asp-action="Create">Add the first clinic</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card card-soft">
+        <div class="table-responsive">
+            <table class="table table-clean table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Clinic</th>
+                        <th>Opening hours</th>
+                        <th>Services</th>
+                        <th>Veterinarians</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-semibold">@c.Name</div>
+                                <div class="text-muted small">@c.Address@(string.IsNullOrWhiteSpace(c.Phone) ? "" : $" - {c.Phone}")</div>
+                            </td>
+                            <td class="text-nowrap">@c.OpeningTime.ToString("HH:mm") - @c.ClosingTime.ToString("HH:mm")</td>
+                            <td><a asp-controller="Services" asp-action="Index" asp-route-clinicId="@c.Id">@c.ServiceCount</a></td>
+                            <td><a asp-controller="Veterinarians" asp-action="Index" asp-route-clinicId="@c.Id">@c.VeterinarianCount</a></td>
+                            <td>
+                                @if (c.IsActive)
+                                {
+                                    <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end pe-3 text-nowrap">
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@c.Id" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this clinic?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -9,6 +9,7 @@
     var isVet = User.IsInRole(Roles.Veterinarian);
     var canBook = User.IsInRole(Roles.Member) || isAdmin;
     var roleName = isAdmin ? "Admin" : isVet ? "Veterinarian" : "Member";
+    var isAdminSection = controller is "Admin" or "Clinics" or "Services" or "Veterinarians";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -60,6 +61,22 @@
                                 <i class="bi bi-balloon-heart me-1"></i>@(canBook && !isAdmin ? "My pets" : "Pets")
                             </a>
                         </li>
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @(isAdminSection ? "active" : "")" href="#" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-gear me-1"></i>Admin
+                                </a>
+                                <ul class="dropdown-menu shadow-sm">
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Clinics" asp-action="Index"><i class="bi bi-hospital me-2"></i>Clinics</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Services" asp-action="Index"><i class="bi bi-list-check me-2"></i>Services</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Veterinarians" asp-action="Index"><i class="bi bi-person-badge me-2"></i>Veterinarians</a></li>
+                                </ul>
+                            </li>
+                        }
                     }
                 </ul>
 

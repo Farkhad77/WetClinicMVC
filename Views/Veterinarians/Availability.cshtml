@@ -1,0 +1,96 @@
+@model VeterinarianDto
+@{
+    ViewData["Title"] = $"Working hours - {Model.FullName}";
+
+    var days = new[]
+    {
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+    };
+    var clinicOpen = Model.ClinicOpeningTime.ToString("HH:mm");
+    var clinicClose = Model.ClinicClosingTime.ToString("HH:mm");
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Veterinarians</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.FullName</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Weekly working hours</h1>
+        <p class="text-muted mb-0">
+            @Model.FullName - @Model.ClinicName (open @clinicOpen - @clinicClose).
+            These hours repeat every week. Members can only book inside them.
+        </p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil me-1"></i>Edit details</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card card-soft">
+            <ul class="list-group list-group-flush">
+                @foreach (var day in days)
+                {
+                    var windows = Model.Availabilities.Where(a => a.DayOfWeek == day).ToList();
+                    <li class="list-group-item d-flex flex-wrap align-items-center gap-3 py-3">
+                        <div class="fw-semibold" style="width: 6.5rem;">@day</div>
+                        <div class="flex-grow-1 d-flex flex-wrap gap-2">
+                            @if (windows.Count == 0)
+                            {
+                                <span class="text-muted">Not working</span>
+                            }
+                            @foreach (var w in windows)
+                            {
+                                <form asp-action="RemoveAvailability" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                    <input type="hidden" name="availabilityId" value="@w.Id" />
+                                    <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle fs-6 fw-normal py-2 ps-3 pe-2">
+                                        @w.StartTime.ToString("HH:mm") - @w.EndTime.ToString("HH:mm")
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0 ms-2 align-baseline" title="Remove">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                        </button>
+                                    </span>
+                                </form>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card card-soft">
+            <div class="card-body p-4">
+                <h2 class="h6 mb-3">Add working hours</h2>
+
+                <form asp-action="AddAvailability" asp-route-id="@Model.Id" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="day">Day</label>
+                        <select id="day" name="day" class="form-select">
+                            @foreach (var day in days)
+                            {
+                                <option value="@day">@day</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="startTime">From</label>
+                            <input id="startTime" name="startTime" type="time" class="form-control" value="09:00" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="endTime">To</label>
+                            <input id="endTime" name="endTime" type="time" class="form-control" value="17:00" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i>Add</button>
+                    <div class="form-text mt-2">Use two windows for a lunch break (for example 09:00-12:00 and 13:00-17:00).</div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

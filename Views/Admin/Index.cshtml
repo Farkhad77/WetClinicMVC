@@ -1,0 +1,65 @@
+@model AdminSummaryDto
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<div class="mb-4">
+    <h1 class="h3 mb-1">Admin dashboard</h1>
+    <p class="text-muted mb-0">Overview of the clinics and the appointment queue.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a class="card card-soft card-link h-100 p-3" asp-controller="Appointments" asp-action="Index" asp-route-status="Pending">
+            <div class="text-muted small text-uppercase">Waiting for approval</div>
+            <div class="display-6 fw-semibold">@Model.PendingAppointments</div>
+            <div class="small text-primary">Review <i class="bi bi-arrow-right"></i></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="card card-soft card-link h-100 p-3" asp-controller="Appointments" asp-action="Index">
+            <div class="text-muted small text-uppercase">Appointments today</div>
+            <div class="display-6 fw-semibold">@Model.AppointmentsToday</div>
+            <div class="small text-primary">View all <i class="bi bi-arrow-right"></i></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="card card-soft card-link h-100 p-3" asp-controller="Pets" asp-action="Index">
+            <div class="text-muted small text-uppercase">Pets</div>
+            <div class="display-6 fw-semibold">@Model.Pets</div>
+            <div class="small text-primary">View all <i class="bi bi-arrow-right"></i></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card card-soft h-100 p-3">
+            <div class="text-muted small text-uppercase">Veterinarians</div>
+            <div class="display-6 fw-semibold">@Model.Veterinarians</div>
+            <div class="small text-muted">@Model.Clinics clinics, @Model.Services services</div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Manage</h2>
+<div class="row g-3">
+    <div class="col-md-4">
+        <a class="card card-soft card-link h-100 p-3" asp-controller="Clinics" asp-action="Index">
+            <span class="icon-tile mb-3"><i class="bi bi-hospital"></i></span>
+            <h3 class="h5">Clinics</h3>
+            <p class="text-muted mb-0">Names, addresses and opening hours.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="card card-soft card-link h-100 p-3" asp-controller="Services" asp-action="Index">
+            <span class="icon-tile mb-3"><i class="bi bi-list-check"></i></span>
+            <h3 class="h5">Services</h3>
+            <p class="text-muted mb-0">What each clinic offers, with duration and price.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="card card-soft card-link h-100 p-3" asp-controller="Veterinarians" asp-action="Index">
+            <span class="icon-tile mb-3"><i class="bi bi-person-badge"></i></span>
+            <h3 class="h5">Veterinarians</h3>
+            <p class="text-muted mb-0">Specialties, provided services and weekly working hours.</p>
+        </a>
+    </div>
+</div>

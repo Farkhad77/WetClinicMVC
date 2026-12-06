@@ -1,0 +1,84 @@
+@model ServiceListViewModel
+@{
+    ViewData["Title"] = "Services";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Services</h1>
+    <a class="btn btn-primary" asp-action="Create" asp-route-clinicId="@Model.ClinicId"><i class="bi bi-plus-lg me-1"></i>Add service</a>
+</div>
+
+<form asp-action="Index" method="get" class="mb-3" style="max-width: 22rem;">
+    <label class="form-label small text-muted" for="clinicId">Clinic</label>
+    <select id="clinicId" name="clinicId" class="form-select" onchange="this.form.submit()">
+        <option value="">All clinics</option>
+        @foreach (var clinic in Model.Clinics)
+        {
+            <option value="@clinic.Id" selected="@(clinic.Id == Model.ClinicId)">@clinic.Name</option>
+        }
+    </select>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card card-soft">
+        <div class="card-body text-center py-5">
+            <span class="icon-tile mb-3"><i class="bi bi-list-check"></i></span>
+            <h2 class="h5">No services found</h2>
+            <a class="btn btn-primary mt-2" asp-action="Create" asp-route-clinicId="@Model.ClinicId">Add a service</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card card-soft">
+        <div class="table-responsive">
+            <table class="table table-clean table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Service</th>
+                        <th>Clinic</th>
+                        <th>Duration</th>
+                        <th class="text-end">Price</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Items)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-semibold">@s.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(s.Description))
+                                {
+                                    <div class="text-muted small">@s.Description</div>
+                                }
+                            </td>
+                            <td>@s.ClinicName</td>
+                            <td class="text-nowrap">@s.DurationMinutes min</td>
+                            <td class="text-end text-nowrap">@Formatters.Money(s.Price)</td>
+                            <td>
+                                @if (s.IsActive)
+                                {
+                                    <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end pe-3 text-nowrap">
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@s.Id" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this service?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -17,6 +17,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IVaccinationService, VaccinationService>();
+
+        // Admin panel
+        services.AddScoped<IClinicService, ClinicService>();
+        services.AddScoped<IServiceManagementService, ServiceManagementService>();
+        services.AddScoped<IVeterinarianService, VeterinarianService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         return services;
     }
 }
