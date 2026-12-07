@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using WetClinicMVC.Data;
 using WetClinicMVC.Models;
@@ -11,13 +12,17 @@ public class ClinicService : IClinicService
 
     public ClinicService(ApplicationDbContext db) => _db = db;
 
-    private IQueryable<ClinicDto> Dtos() => _db.Clinics.AsNoTracking()
-        .Select(c => new ClinicDto(
-            c.Id, c.Name, c.Address, c.Phone, c.OpeningTime, c.ClosingTime, c.IsActive,
-            c.Services.Count, c.Veterinarians.Count));
+    private static readonly Expression<Func<Clinic, ClinicDto>> ToDto = c => new ClinicDto(
+        c.Id, c.Name, c.Address, c.Phone, c.OpeningTime, c.ClosingTime, c.IsActive,
+        c.Services.Count, c.Veterinarians.Count);
+
+    private IQueryable<ClinicDto> Dtos() => _db.Clinics.AsNoTracking().Select(ToDto);
 
     public async Task<IReadOnlyList<ClinicDto>> ListAsync()
-        => await Dtos().OrderBy(c => c.Name).ToListAsync();
+        => await _db.Clinics.AsNoTracking()
+            .OrderBy(c => c.Name)
+            .Select(ToDto)
+            .ToListAsync();
 
     public async Task<ServiceResult<ClinicDto>> GetAsync(int id)
     {

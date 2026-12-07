@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using WetClinicMVC.Data;
 using WetClinicMVC.Models;
@@ -11,20 +12,25 @@ public class ServiceManagementService : IServiceManagementService
 
     public ServiceManagementService(ApplicationDbContext db) => _db = db;
 
-    private IQueryable<ServiceDto> Dtos() => _db.Services.AsNoTracking()
-        .Select(s => new ServiceDto(
-            s.Id, s.ClinicId, s.Clinic!.Name, s.Name, s.Description, s.DurationMinutes, s.Price, s.IsActive));
+    private static readonly Expression<Func<Service, ServiceDto>> ToDto = s => new ServiceDto(
+        s.Id, s.ClinicId, s.Clinic!.Name, s.Name, s.Description, s.DurationMinutes, s.Price, s.IsActive);
+
+    private IQueryable<ServiceDto> Dtos() => _db.Services.AsNoTracking().Select(ToDto);
 
     public async Task<IReadOnlyList<ServiceDto>> ListAsync(int? clinicId = null)
     {
-        var query = Dtos();
+        var query = _db.Services.AsNoTracking();
         if (clinicId.HasValue)
         {
             var id = clinicId.Value;
             query = query.Where(s => s.ClinicId == id);
         }
 
-        return await query.OrderBy(s => s.ClinicName).ThenBy(s => s.Name).ToListAsync();
+        return await query
+            .OrderBy(s => s.Clinic!.Name)
+            .ThenBy(s => s.Name)
+            .Select(ToDto)
+            .ToListAsync();
     }
 
     public async Task<ServiceResult<ServiceDto>> GetAsync(int id)
