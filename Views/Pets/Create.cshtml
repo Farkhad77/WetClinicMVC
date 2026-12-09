@@ -1,22 +1,22 @@
 @model PetCreateViewModel
 @{
-    ViewData["Title"] = "Add a pet";
+    ViewData["Title"] = Model.IsEdit ? "Edit pet" : "Add a pet";
     var maxBirth = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-action="Index">Pets</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Add</li>
+        <li class="breadcrumb-item active" aria-current="page">@(Model.IsEdit ? "Edit" : "Add")</li>
     </ol>
 </nav>
 
 <div class="auth-card mx-auto" style="max-width: 36rem;">
     <div class="card card-soft">
         <div class="card-body p-4">
-            <h1 class="h4 mb-3">Add a pet</h1>
+            <h1 class="h4 mb-3">@ViewData["Title"]</h1>
 
-            <form asp-action="Create" method="post">
+            <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@(Model.IsEdit ? Model.Id.ToString() : null)" method="post">
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
 
                 <div class="mb-3">

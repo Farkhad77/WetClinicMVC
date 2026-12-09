@@ -11,4 +11,10 @@ public interface IPetService
 
     /// <summary>Creates a pet owned by the calling user.</summary>
     Task<ServiceResult<PetDto>> CreateAsync(CurrentUser user, CreatePetRequest request);
+
+    /// <summary>Only the owner or an admin can change a pet.</summary>
+    Task<ServiceResult> UpdateAsync(int petId, CurrentUser user, CreatePetRequest request);
+
+    /// <summary>Only the owner or an admin. Fails with a Conflict while the pet has appointments.</summary>
+    Task<ServiceResult> DeleteAsync(int petId, CurrentUser user);
 }

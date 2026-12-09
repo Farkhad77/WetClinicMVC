@@ -282,6 +282,72 @@ public class AppointmentService : IAppointmentService
         return ServiceResult.Success();
     }
 
+    public async Task<ServiceResult> RescheduleAsync(int appointmentId, CurrentUser user, int veterinarianId, DateTime newStart)
+    {
+        if (!user.IsAdmin)
+            return ServiceResult.Forbidden("Only an admin can reschedule appointments.");
+
+        var start = DateTime.SpecifyKind(newStart, DateTimeKind.Unspecified);
+
+        var appointment = await _db.Appointments.FirstOrDefaultAsync(a => a.Id == appointmentId);
+        if (appointment is null)
+            return ServiceResult.NotFound("Appointment not found.");
+
+        if (appointment.Status is not (AppointmentStatus.Pending or AppointmentStatus.Approved))
+            return ServiceResult.Failure($"A {appointment.Status} appointment cannot be rescheduled.");
+
+        if (appointment.StartTime <= Now)
+            return ServiceResult.Failure("Past appointments cannot be rescheduled.");
+
+        var service = await _db.Services.AsNoTracking().FirstOrDefaultAsync(s => s.Id == appointment.ServiceId);
+        if (service is null)
+            return ServiceResult.NotFound("Service not found.");
+
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({veterinarianId})");
+
+        var slotCheck = await _availability.ValidateSlotAsync(veterinarianId, appointment.ServiceId, start, appointment.Id);
+        if (!slotCheck.Succeeded)
+            return slotCheck;
+
+        var end = start.AddMinutes(service.DurationMinutes);
+        var blocking = SlotRules.BlockingStatuses;
+        var petId = appointment.PetId;
+        var ownId = appointment.Id;
+
+        var petIsBusy = await _db.Appointments.AnyAsync(a =>
+            a.Id != ownId
+            && a.PetId == petId
+            && blocking.Contains(a.Status)
+            && a.StartTime < end && start < a.EndTime);
+
+        if (petIsBusy)
+            return ServiceResult.Conflict("The pet already has another appointment that overlaps this time.");
+
+        appointment.VeterinarianId = veterinarianId;
+        appointment.StartTime = start;
+        appointment.EndTime = end;
+        appointment.DurationMinutes = service.DurationMinutes;
+
+        await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return ServiceResult.Success();
+    }
+
+    public async Task<ServiceResult> DeleteAsync(int appointmentId, CurrentUser user)
+    {
+        if (!user.IsAdmin)
+            return ServiceResult.Forbidden("Only an admin can delete appointments.");
+
+        var appointment = await _db.Appointments.FirstOrDefaultAsync(a => a.Id == appointmentId);
+        if (appointment is null)
+            return ServiceResult.NotFound("Appointment not found.");
+
+        _db.Appointments.Remove(appointment); // the examination note is removed with it
+        await _db.SaveChangesAsync();
+        return ServiceResult.Success();
+    }
+
     /// <summary>Loads a tracked appointment for approve/reject/complete: only admin or its own veterinarian.</summary>
     private async Task<ServiceResult<Appointment>> LoadForStaffAsync(int appointmentId, CurrentUser user)
     {

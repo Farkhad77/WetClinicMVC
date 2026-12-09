@@ -121,6 +121,68 @@ public class AppointmentsController : Controller
     public async Task<IActionResult> Complete(int id, string note)
         => BackToDetails(id, await _appointments.CompleteAsync(id, User.ToCurrentUser(), note), "The appointment was completed and the note saved.");
 
+    // ------------------------------------------------------ admin: reschedule / delete
+
+    [HttpGet, Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> Reschedule(int id, DateOnly? date)
+    {
+        var appointment = await _appointments.GetAsync(id, User.ToCurrentUser());
+        if (!appointment.Succeeded)
+            return NotFound();
+
+        var model = new RescheduleViewModel { Appointment = appointment.Value!, Date = date };
+
+        if (date.HasValue)
+        {
+            var slots = await _availability.GetAvailableSlotsAsync(appointment.Value!.ServiceId, date.Value);
+            if (slots.Succeeded)
+            {
+                model.Slots = slots.Value;
+            }
+            else
+            {
+                foreach (var error in slots.Errors)
+                    ModelState.AddModelError(string.Empty, error);
+            }
+        }
+
+        return View(model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> Reschedule(int id, int veterinarianId, DateTime start)
+    {
+        var result = await _appointments.RescheduleAsync(id, User.ToCurrentUser(), veterinarianId, start);
+        if (result.Kind == ServiceErrorKind.NotFound)
+            return NotFound();
+
+        if (result.Succeeded)
+        {
+            TempData["Success"] = "The appointment was rescheduled.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        TempData["Error"] = string.Join(" ", result.Errors);
+        return RedirectToAction(nameof(Reschedule), new { id, date = start.ToString("yyyy-MM-dd") });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await _appointments.DeleteAsync(id, User.ToCurrentUser());
+        if (result.Kind == ServiceErrorKind.NotFound)
+            return NotFound();
+
+        if (result.Succeeded)
+        {
+            TempData["Success"] = "The appointment was deleted.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData["Error"] = string.Join(" ", result.Errors);
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     private IActionResult BackToDetails(int id, ServiceResult result, string successMessage)
     {
         if (result.Succeeded)

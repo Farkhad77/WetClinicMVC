@@ -44,6 +44,21 @@
                         <i class="bi bi-calendar-plus me-1"></i>Book an appointment
                     </a>
                 }
+
+                @if (Model.CanEdit)
+                {
+                    <div class="d-flex gap-2 mt-2">
+                        <a class="btn btn-outline-primary flex-fill" asp-action="Edit" asp-route-id="@pet.Id">
+                            <i class="bi bi-pencil me-1"></i>Edit
+                        </a>
+                        <form asp-action="Delete" asp-route-id="@pet.Id" method="post" class="flex-fill"
+                              onsubmit="return confirm('Delete this pet and its vaccination records?');">
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </button>
+                        </form>
+                    </div>
+                }
             </div>
         </div>
     </div>
@@ -92,7 +107,15 @@
 
         <div class="card card-soft">
             <div class="card-body p-4">
-                <h2 class="h5 mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>Vaccination history</h2>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h5 mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Vaccination history</h2>
+                    @if (Model.CanManageVaccinations)
+                    {
+                        <a class="btn btn-primary btn-sm" asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@pet.Id">
+                            <i class="bi bi-plus-lg me-1"></i>Add vaccination
+                        </a>
+                    }
+                </div>
 
                 @if (Model.Schedule.History.Count == 0)
                 {
@@ -107,6 +130,10 @@
                                     <th>Vaccine</th>
                                     <th>Given</th>
                                     <th>Next dose</th>
+                                    @if (Model.CanManageVaccinations)
+                                    {
+                                        <th></th>
+                                    }
                                 </tr>
                             </thead>
                             <tbody>
@@ -116,6 +143,19 @@
                                         <td class="fw-semibold">@v.VaccineName</td>
                                         <td>@v.DateAdministered.ToString("d MMM yyyy")</td>
                                         <td>@(v.NextDoseDate?.ToString("d MMM yyyy") ?? "-")</td>
+                                        @if (Model.CanManageVaccinations)
+                                        {
+                                            <td class="text-end text-nowrap">
+                                                <a class="btn btn-outline-primary btn-sm" asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@v.Id" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Delete this vaccination record?');">
+                                                    <input type="hidden" name="petId" value="@pet.Id" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        }
                                     </tr>
                                 }
                             </tbody>

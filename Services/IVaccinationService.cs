@@ -12,4 +12,14 @@ public interface IVaccinationService
     /// (used by the MCP "vaccination schedule" tool: "When is Pamuk's next vaccine?").
     /// </summary>
     Task<ServiceResult<VaccinationScheduleDto>> GetScheduleByPetNameAsync(string petName, string ownerUserId);
+
+    // ---- medical records: admin, or the veterinarian who has an appointment with the pet ----
+
+    /// <summary>True if the user may add/change/delete this pet's vaccination records.</summary>
+    Task<bool> CanManageAsync(int petId, CurrentUser user);
+
+    Task<ServiceResult<VaccinationRecordDto>> GetRecordAsync(int recordId, CurrentUser user);
+    Task<ServiceResult<VaccinationRecordDto>> AddAsync(int petId, CurrentUser user, SaveVaccinationRequest request);
+    Task<ServiceResult> UpdateAsync(int recordId, CurrentUser user, SaveVaccinationRequest request);
+    Task<ServiceResult> DeleteAsync(int recordId, CurrentUser user);
 }

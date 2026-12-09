@@ -28,4 +28,13 @@ public interface IAppointmentService
 
     /// <summary>Admin or the appointment's veterinarian completes an approved appointment and saves the examination note.</summary>
     Task<ServiceResult> CompleteAsync(int appointmentId, CurrentUser user, string examinationNote);
+
+    /// <summary>
+    /// Admin only: moves a pending/approved future appointment to another time and/or veterinarian.
+    /// Uses the same availability and overlap rules as booking (the appointment does not conflict with itself).
+    /// </summary>
+    Task<ServiceResult> RescheduleAsync(int appointmentId, CurrentUser user, int veterinarianId, DateTime newStart);
+
+    /// <summary>Admin only: permanently deletes an appointment (and its examination note).</summary>
+    Task<ServiceResult> DeleteAsync(int appointmentId, CurrentUser user);
 }

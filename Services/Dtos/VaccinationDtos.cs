@@ -9,3 +9,14 @@ public record VaccinationScheduleDto(
     string PetName,
     IReadOnlyList<VaccinationDto> History,
     IReadOnlyList<UpcomingVaccinationDto> Upcoming);
+
+/// <summary>One vaccination record with its pet (for the edit form).</summary>
+public record VaccinationRecordDto(
+    int Id,
+    int PetId,
+    string PetName,
+    string VaccineName,
+    DateOnly DateAdministered,
+    DateOnly? NextDoseDate);
+
+public record SaveVaccinationRequest(string VaccineName, DateOnly DateAdministered, DateOnly? NextDoseDate);

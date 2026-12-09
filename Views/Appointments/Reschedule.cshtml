@@ -1,0 +1,108 @@
+@model RescheduleViewModel
+@{
+    var a = Model.Appointment;
+    ViewData["Title"] = $"Reschedule appointment #{a.Id}";
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var minDate = today.ToString("yyyy-MM-dd");
+    var maxDate = today.AddDays(60).ToString("yyyy-MM-dd");
+    var dateValue = Model.Date?.ToString("yyyy-MM-dd");
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Appointments</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@a.Id">#@a.Id</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Reschedule</li>
+    </ol>
+</nav>
+
+<div class="mb-3">
+    <h1 class="h3 mb-1">Reschedule</h1>
+    <p class="text-muted mb-0">
+        @a.ServiceName for @a.PetName (@a.OwnerName) - currently
+        <strong>@a.StartTime.ToString("ddd, d MMM yyyy HH:mm")</strong> with @a.VeterinarianName.
+    </p>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+<div class="card card-soft mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="step-badge">1</span>
+            <h2 class="h6 mb-0">Choose a day</h2>
+        </div>
+
+        <form asp-action="Reschedule" asp-route-id="@a.Id" method="get" class="row g-3 align-items-end">
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="date">Day</label>
+                <input id="date" name="date" type="date" class="form-control" required
+                       min="@minDate" max="@maxDate" value="@dateValue" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Find available times</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Slots is not null)
+{
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="step-badge">2</span>
+        <h2 class="h6 mb-0">Free times on @Model.Date!.Value.ToString("dddd, d MMMM yyyy")</h2>
+    </div>
+
+    @if (Model.Slots.Count == 0)
+    {
+        <div class="card card-soft">
+            <div class="card-body text-center py-5">
+                <span class="icon-tile mb-3"><i class="bi bi-calendar-x"></i></span>
+                <h3 class="h5">No free times on this day</h3>
+                <p class="text-muted mb-0">Try another day.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var vet in Model.Slots)
+            {
+                <div class="col-12">
+                    <div class="card card-soft">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                                <h3 class="h6 mb-0"><i class="bi bi-person-badge me-1 text-primary"></i>@vet.VeterinarianName</h3>
+                                <span class="text-muted small">@vet.Slots.Count free times</span>
+                            </div>
+
+                            <form asp-action="Reschedule" asp-route-id="@a.Id" method="post">
+                                <input type="hidden" name="veterinarianId" value="@vet.VeterinarianId" />
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var slot in vet.Slots)
+                                    {
+                                        var startValue = slot.Start.ToString("s");
+                                        <button type="submit" name="start" value="@startValue"
+                                                class="btn btn-outline-primary btn-sm slot-btn">@slot.Start.ToString("HH:mm")</button>
+                                    }
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <p class="text-muted small mt-3 mb-0">
+            <i class="bi bi-info-circle me-1"></i>The appointment keeps its status. Its current time is shown as taken in this list.
+        </p>
+    }
+}
