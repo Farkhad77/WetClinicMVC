@@ -67,6 +67,54 @@ public class VeterinarianService : IVeterinarianService
             : ServiceResult<VeterinarianDto>.Success(ToDto(vet));
     }
 
+    public async Task<IReadOnlyList<VeterinarianSummaryDto>> SearchAsync(
+        int? clinicId = null, string? specialty = null, int? serviceId = null)
+    {
+        var query = _db.Veterinarians.AsNoTracking()
+            .Where(v => v.IsActive && v.Clinic!.IsActive);
+
+        if (clinicId.HasValue)
+        {
+            var id = clinicId.Value;
+            query = query.Where(v => v.ClinicId == id);
+        }
+
+        if (serviceId.HasValue)
+        {
+            var id = serviceId.Value;
+            query = query.Where(v => v.Services.Any(s => s.Id == id));
+        }
+
+        if (!string.IsNullOrWhiteSpace(specialty))
+        {
+            var term = specialty.Trim().ToLower();
+            query = query.Where(v => v.Specialties.Any(s => s.Name.ToLower().Contains(term)));
+        }
+
+        return await ProjectSummaries(query).OrderBy(v => v.FullName).ToListAsync();
+    }
+
+    public async Task<ServiceResult<VeterinarianSummaryDto>> GetSummaryAsync(int id)
+    {
+        var vet = await ProjectSummaries(
+                _db.Veterinarians.AsNoTracking().Where(v => v.Id == id && v.IsActive && v.Clinic!.IsActive))
+            .FirstOrDefaultAsync();
+
+        return vet is null
+            ? ServiceResult<VeterinarianSummaryDto>.NotFound("Veterinarian not found.")
+            : ServiceResult<VeterinarianSummaryDto>.Success(vet);
+    }
+
+    private static IQueryable<VeterinarianSummaryDto> ProjectSummaries(IQueryable<Veterinarian> query)
+        => query.Select(v => new VeterinarianSummaryDto(
+            v.Id,
+            v.FullName,
+            v.ClinicId,
+            v.Clinic!.Name,
+            v.Bio,
+            v.Specialties.OrderBy(s => s.Name).Select(s => s.Name).ToList(),
+            v.Services.OrderBy(s => s.Name).Select(s => new LookupDto(s.Id, s.Name)).ToList()));
+
     public async Task<IReadOnlyList<LookupDto>> ListSpecialtiesAsync()
         => await _db.Specialties.AsNoTracking()
             .OrderBy(s => s.Name)
