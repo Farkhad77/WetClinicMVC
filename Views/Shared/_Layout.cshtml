@@ -92,6 +92,7 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                 <li><span class="dropdown-item-text small text-muted">@User.Identity.Name</span></li>
+                                <li><a class="dropdown-item" asp-controller="McpTokens" asp-action="Index"><i class="bi bi-key me-2"></i>MCP access tokens</a></li>
                                 <li><hr class="dropdown-divider" /></li>
                                 <li>
                                     <form asp-controller="Account" asp-action="Logout" method="post">

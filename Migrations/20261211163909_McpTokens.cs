@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace WetClinicMVC.Migrations
 {
     /// <inheritdoc />
-    public partial class Initial : Migration
+    public partial class McpTokens : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -183,6 +183,32 @@ namespace WetClinicMVC.Migrations
                     table.PrimaryKey("PK_AspNetUserTokens", x => new { x.UserId, x.LoginProvider, x.Name });
                     table.ForeignKey(
                         name: "FK_AspNetUserTokens_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "McpAccessTokens",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    UserId = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    TokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                    TokenPrefix = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
+                    LastUsedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
+                    RevokedAt = table.Column<DateTime>(type: "timestamp without time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_McpAccessTokens", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_McpAccessTokens_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
@@ -479,6 +505,17 @@ namespace WetClinicMVC.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_McpAccessTokens_TokenHash",
+                table: "McpAccessTokens",
+                column: "TokenHash",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_McpAccessTokens_UserId",
+                table: "McpAccessTokens",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Pets_OwnerId",
                 table: "Pets",
                 column: "OwnerId");
@@ -545,6 +582,9 @@ namespace WetClinicMVC.Migrations
 
             migrationBuilder.DropTable(
                 name: "ExaminationNotes");
+
+            migrationBuilder.DropTable(
+                name: "McpAccessTokens");
 
             migrationBuilder.DropTable(
                 name: "ServiceVeterinarian");

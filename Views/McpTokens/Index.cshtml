@@ -1,0 +1,110 @@
+@model McpTokensViewModel
+@{
+    ViewData["Title"] = "MCP access tokens";
+    var mcpUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+
+<h1 class="h3 mb-1">MCP access tokens</h1>
+<p class="text-muted">
+    A token lets an AI assistant (an MCP client) use WetClinic as you: check free times, see your pets' vaccination schedule
+    and request appointments. It only reaches your own data.
+</p>
+
+@if (!string.IsNullOrEmpty(Model.NewToken))
+{
+    <div class="alert alert-warning border-0 shadow-sm">
+        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle me-1"></i>Copy your new token "@Model.NewTokenName" now.</div>
+        <div class="small mb-2">It is shown only this once. If you lose it, revoke it and create a new one.</div>
+        <div class="input-group">
+            <input id="newToken" class="form-control font-monospace" readonly value="@Model.NewToken" />
+            <button type="button" class="btn btn-dark" onclick="navigator.clipboard.writeText(document.getElementById('newToken').value); this.textContent='Copied';">
+                <i class="bi bi-clipboard me-1"></i>Copy
+            </button>
+        </div>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card card-soft">
+            <div class="card-body">
+                <h2 class="h5">Create a token</h2>
+                <form asp-action="Create" method="post" novalidate>
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g. Claude Desktop" maxlength="80" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-key me-1"></i>Generate token</button>
+                    <div class="form-text mt-2">Valid for 90 days. Up to 5 active tokens.</div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card card-soft mt-3">
+            <div class="card-body">
+                <h2 class="h5">How to connect</h2>
+                <dl class="small mb-0">
+                    <dt>Server URL</dt>
+                    <dd><code>@mcpUrl</code></dd>
+                    <dt>Transport</dt>
+                    <dd>Streamable HTTP</dd>
+                    <dt>Header</dt>
+                    <dd class="mb-0"><code>Authorization: Bearer &lt;your token&gt;</code></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card card-soft">
+            <div class="card-body">
+                <h2 class="h5">Your tokens</h2>
+                @if (Model.Tokens.Count == 0)
+                {
+                    <p class="text-muted mb-0">You have no tokens yet.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr><th>Name</th><th>Token</th><th>Expires</th><th>Last used</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var t in Model.Tokens)
+                                {
+                                    <tr>
+                                        <td>
+                                            @t.Name
+                                            @if (!t.IsActive)
+                                            {
+                                                <span class="badge text-bg-secondary ms-1">Inactive</span>
+                                            }
+                                        </td>
+                                        <td><code>@(t.TokenPrefix)…</code></td>
+                                        <td class="small">@t.ExpiresAt.ToString("yyyy-MM-dd")</td>
+                                        <td class="small">@(t.LastUsedAt?.ToString("yyyy-MM-dd HH:mm") ?? "never")</td>
+                                        <td class="text-end">
+                                            @if (t.IsActive)
+                                            {
+                                                <form asp-action="Revoke" asp-route-id="@t.Id" method="post"
+                                                      onsubmit="return confirm('Revoke this token? Clients using it will stop working.');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

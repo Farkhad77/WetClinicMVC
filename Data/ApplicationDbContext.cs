@@ -17,6 +17,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<VaccinationRecord> VaccinationRecords => Set<VaccinationRecord>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<ExaminationNote> ExaminationNotes => Set<ExaminationNote>();
+    public DbSet<McpAccessToken> McpAccessTokens => Set<McpAccessToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -42,6 +43,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         });
 
         builder.Entity<Specialty>().HasIndex(x => x.Name).IsUnique();
+
+        builder.Entity<McpAccessToken>(e =>
+        {
+            e.HasOne(x => x.User).WithMany()
+                .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.TokenHash).IsUnique();
+
+            // Clinic local time, same as appointments (Npgsql refuses non-UTC values for "timestamp with time zone").
+            e.Property(x => x.CreatedAt).HasColumnType("timestamp without time zone");
+            e.Property(x => x.ExpiresAt).HasColumnType("timestamp without time zone");
+            e.Property(x => x.LastUsedAt).HasColumnType("timestamp without time zone");
+            e.Property(x => x.RevokedAt).HasColumnType("timestamp without time zone");
+        });
 
         builder.Entity<VeterinarianAvailability>(e =>
         {

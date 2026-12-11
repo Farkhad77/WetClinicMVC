@@ -24,6 +24,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVeterinarianService, VeterinarianService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IReportService, ReportService>();
+
+        // MCP access tokens
+        services.AddScoped<IMcpTokenService, McpTokenService>();
         return services;
     }
 }

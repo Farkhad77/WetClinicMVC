@@ -1,7 +1,10 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication;
+using WetClinicMVC.Auth;
 using WetClinicMVC.Data;
+using WetClinicMVC.Mcp;
 using WetClinicMVC.Models;
 using WetClinicMVC.Services;
 
@@ -68,6 +71,20 @@ builder.Services.AddSwaggerGen(options =>
     options.DocInclusionPredicate((_, api) => api.RelativePath?.StartsWith("api/") == true);
 });
 
+// ---- MCP server -------------------------------------------------------------------------------
+// Clients authenticate with "Authorization: Bearer <personal access token>" (created on the MCP access tokens page).
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenAuthenticationHandler>(McpAuth.Scheme, null);
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(McpAuth.Policy, policy => policy
+        .AddAuthenticationSchemes(McpAuth.Scheme)
+        .RequireAuthenticatedUser());
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<WetClinicTools>();
+
 var app = builder.Build();
 
 // Apply migrations and seed roles, admin and demo data.
@@ -103,5 +120,8 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// The MCP endpoint is only reachable with a valid access token.
+app.MapMcp("/mcp").RequireAuthorization(McpAuth.Policy);
 
 app.Run();
