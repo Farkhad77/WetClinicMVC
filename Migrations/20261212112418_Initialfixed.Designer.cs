@@ -12,8 +12,8 @@ using WetClinicMVC.Data;
 namespace WetClinicMVC.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261211163909_McpTokens")]
-    partial class McpTokens
+    [Migration("20261212112418_Initialfixed")]
+    partial class Initialfixed
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

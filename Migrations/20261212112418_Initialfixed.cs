@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace WetClinicMVC.Migrations
 {
     /// <inheritdoc />
-    public partial class McpTokens : Migration
+    public partial class Initialfixed : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
