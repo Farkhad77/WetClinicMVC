@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using WetClinicMVC.Services.Dtos;
+using WetClinicMVC.Validation;
 
 namespace WetClinicMVC.ViewModels;
 
@@ -22,6 +23,7 @@ public class PetCreateViewModel
     public string? Breed { get; set; }
 
     [Required(ErrorMessage = "Birth date is required.")]
+    [PastDate(MaxYearsAgo = 60, ErrorMessage = "Birth date cannot be in the future or more than 60 years ago.")]
     [DataType(DataType.Date)]
     [Display(Name = "Birth date")]
     public DateOnly? BirthDate { get; set; }

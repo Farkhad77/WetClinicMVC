@@ -67,7 +67,8 @@
             <div class="card-body p-4">
                 <h2 class="h6 mb-3">Add working hours</h2>
 
-                <form asp-action="AddAvailability" asp-route-id="@Model.Id" method="post">
+                <form asp-action="AddAvailability" asp-route-id="@Model.Id" method="post"
+                      onsubmit="var s = document.getElementById('startTime').value, e = document.getElementById('endTime').value; if (s && e && e <= s) { alert('The end time must be after the start time.'); return false; }">
                     <div class="mb-3">
                         <label class="form-label" for="day">Day</label>
                         <select id="day" name="day" class="form-select">

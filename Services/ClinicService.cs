@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using WetClinicMVC.Data;
 using WetClinicMVC.Models;
@@ -12,21 +11,18 @@ public class ClinicService : IClinicService
 
     public ClinicService(ApplicationDbContext db) => _db = db;
 
-    private static readonly Expression<Func<Clinic, ClinicDto>> ToDto = c => new ClinicDto(
-        c.Id, c.Name, c.Address, c.Phone, c.OpeningTime, c.ClosingTime, c.IsActive,
-        c.Services.Count, c.Veterinarians.Count);
-
-    private IQueryable<ClinicDto> Dtos() => _db.Clinics.AsNoTracking().Select(ToDto);
+    /// <summary>Filters are applied to the entities BEFORE this projection (EF cannot filter on a constructed DTO).</summary>
+    private static IQueryable<ClinicDto> Project(IQueryable<Clinic> clinics) => clinics
+        .Select(c => new ClinicDto(
+            c.Id, c.Name, c.Address, c.Phone, c.OpeningTime, c.ClosingTime, c.IsActive,
+            c.Services.Count, c.Veterinarians.Count));
 
     public async Task<IReadOnlyList<ClinicDto>> ListAsync()
-        => await _db.Clinics.AsNoTracking()
-            .OrderBy(c => c.Name)
-            .Select(ToDto)
-            .ToListAsync();
+        => await Project(_db.Clinics.AsNoTracking().OrderBy(c => c.Name)).ToListAsync();
 
     public async Task<ServiceResult<ClinicDto>> GetAsync(int id)
     {
-        var clinic = await Dtos().FirstOrDefaultAsync(c => c.Id == id);
+        var clinic = await Project(_db.Clinics.AsNoTracking().Where(c => c.Id == id)).FirstOrDefaultAsync();
         return clinic is null
             ? ServiceResult<ClinicDto>.NotFound("Clinic not found.")
             : ServiceResult<ClinicDto>.Success(clinic);

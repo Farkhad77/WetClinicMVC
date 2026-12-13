@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using WetClinicMVC.Services.Dtos;
+using WetClinicMVC.Validation;
 
 namespace WetClinicMVC.ViewModels;
 
@@ -23,6 +24,7 @@ public class ClinicFormViewModel
     public TimeOnly OpeningTime { get; set; } = new(9, 0);
 
     [Required]
+    [IsAfter(nameof(OpeningTime), "Closing time must be after opening time.")]
     [DataType(DataType.Time)]
     [Display(Name = "Closing time")]
     public TimeOnly ClosingTime { get; set; } = new(18, 0);

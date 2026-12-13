@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using WetClinicMVC.Validation;
 
 namespace WetClinicMVC.ViewModels;
 
@@ -19,10 +20,12 @@ public class VaccinationFormViewModel
     public string VaccineName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "The date is required.")]
+    [PastDate(MaxYearsAgo = 60, ErrorMessage = "The vaccination date cannot be in the future or more than 60 years ago.")]
     [DataType(DataType.Date)]
     [Display(Name = "Date given")]
     public DateOnly? DateAdministered { get; set; }
 
+    [IsAfter(nameof(DateAdministered), "The next dose must be after the date the vaccine was given.")]
     [DataType(DataType.Date)]
     [Display(Name = "Next dose (optional)")]
     public DateOnly? NextDoseDate { get; set; }

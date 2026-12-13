@@ -91,7 +91,7 @@ public class VeterinarianService : IVeterinarianService
             query = query.Where(v => v.Specialties.Any(s => s.Name.ToLower().Contains(term)));
         }
 
-        return await ProjectSummaries(query).OrderBy(v => v.FullName).ToListAsync();
+        return await ProjectSummaries(query.OrderBy(v => v.FullName)).ToListAsync();
     }
 
     public async Task<ServiceResult<VeterinarianSummaryDto>> GetSummaryAsync(int id)

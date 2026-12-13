@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using WetClinicMVC.Data;
 using WetClinicMVC.Models;
@@ -12,10 +11,10 @@ public class ServiceManagementService : IServiceManagementService
 
     public ServiceManagementService(ApplicationDbContext db) => _db = db;
 
-    private static readonly Expression<Func<Service, ServiceDto>> ToDto = s => new ServiceDto(
-        s.Id, s.ClinicId, s.Clinic!.Name, s.Name, s.Description, s.DurationMinutes, s.Price, s.IsActive);
-
-    private IQueryable<ServiceDto> Dtos() => _db.Services.AsNoTracking().Select(ToDto);
+    /// <summary>Filters are applied to the entities BEFORE this projection (EF cannot filter on a constructed DTO).</summary>
+    private static IQueryable<ServiceDto> Project(IQueryable<Service> services) => services
+        .Select(s => new ServiceDto(
+            s.Id, s.ClinicId, s.Clinic!.Name, s.Name, s.Description, s.DurationMinutes, s.Price, s.IsActive));
 
     public async Task<IReadOnlyList<ServiceDto>> ListAsync(int? clinicId = null)
     {
@@ -26,16 +25,13 @@ public class ServiceManagementService : IServiceManagementService
             query = query.Where(s => s.ClinicId == id);
         }
 
-        return await query
-            .OrderBy(s => s.Clinic!.Name)
-            .ThenBy(s => s.Name)
-            .Select(ToDto)
-            .ToListAsync();
+        // Sort the entities first, then project (EF cannot sort by a property of a constructed DTO).
+        return await Project(query.OrderBy(s => s.Clinic!.Name).ThenBy(s => s.Name)).ToListAsync();
     }
 
     public async Task<ServiceResult<ServiceDto>> GetAsync(int id)
     {
-        var service = await Dtos().FirstOrDefaultAsync(s => s.Id == id);
+        var service = await Project(_db.Services.AsNoTracking().Where(s => s.Id == id)).FirstOrDefaultAsync();
         return service is null
             ? ServiceResult<ServiceDto>.NotFound("Service not found.")
             : ServiceResult<ServiceDto>.Success(service);
