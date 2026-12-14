@@ -1,7 +1,6 @@
 @model McpTokensViewModel
 @{
     ViewData["Title"] = "MCP access tokens";
-    var mcpUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
 }
 
 <h1 class="h3 mb-1">MCP access tokens</h1>
@@ -38,20 +37,6 @@
                     <button type="submit" class="btn btn-primary"><i class="bi bi-key me-1"></i>Generate token</button>
                     <div class="form-text mt-2">Valid for 90 days. Up to 5 active tokens.</div>
                 </form>
-            </div>
-        </div>
-
-        <div class="card card-soft mt-3">
-            <div class="card-body">
-                <h2 class="h5">How to connect</h2>
-                <dl class="small mb-0">
-                    <dt>Server URL</dt>
-                    <dd><code>@mcpUrl</code></dd>
-                    <dt>Transport</dt>
-                    <dd>Streamable HTTP</dd>
-                    <dt>Header</dt>
-                    <dd class="mb-0"><code>Authorization: Bearer &lt;your token&gt;</code></dd>
-                </dl>
             </div>
         </div>
     </div>
